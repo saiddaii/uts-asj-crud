@@ -1,0 +1,57 @@
+services:
+
+  postgres:
+    image: postgres:15
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    env_file: .env
+    volumes:
+      - miniodata:/data
+    ports:
+      - "9001:9001"
+    networks:
+      - app-network
+
+  api:
+    build: ./api
+    env_file: .env
+    depends_on:
+      - postgres
+      - minio
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+
+  backend:
+    build: ./backend
+    depends_on:
+      - api
+    ports:
+      - "5000:5000"
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - app-network
+
+volumes:
+  pgdata:
+  miniodata:
+
+networks:
+  app-network:
+    driver: bridge

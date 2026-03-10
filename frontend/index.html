@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>UTS Said Fachri</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+min-height:100vh;
+display:flex;
+justify-content:center;
+padding:40px;
+color:white;
+}
+
+.container{
+width:900px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(10px);
+padding:30px;
+border-radius:15px;
+box-shadow:0 15px 40px rgba(0,0,0,0.3);
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+font-weight:500;
+}
+
+form{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;
+margin-bottom:25px;
+}
+
+input{
+padding:12px;
+border-radius:8px;
+border:none;
+outline:none;
+}
+
+input[type="file"]{
+grid-column:span 2;
+background:white;
+color:black;
+}
+
+button{
+grid-column:span 2;
+padding:12px;
+background:#00c6ff;
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+border:none;
+color:white;
+border-radius:8px;
+cursor:pointer;
+font-weight:600;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+.preview{
+text-align:center;
+margin-bottom:20px;
+}
+
+.preview img{
+width:120px;
+border-radius:50%;
+border:3px solid white;
+}
+
+.users{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+padding:15px;
+border-radius:10px;
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+.card img{
+width:80px;
+height:80px;
+border-radius:50%;
+object-fit:cover;
+margin-bottom:10px;
+border:2px solid white;
+}
+
+.email{
+font-size:14px;
+opacity:0.8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>User Management</h1>
+
+<form id="userForm">
+
+<input type="text" id="name" placeholder="Full Name" required>
+
+<input type="email" id="email" placeholder="Email Address" required>
+
+<input type="file" id="photo" accept="image/*" required>
+
+<button type="submit">Create User</button>
+
+</form>
+
+<div class="preview">
+<img id="preview">
+</div>
+
+<div class="users" id="users"></div>
+
+</div>
+
+<script>
+
+const API = "http://192.168.0.118:8080"
+
+const form = document.getElementById("userForm")
+const usersDiv = document.getElementById("users")
+const preview = document.getElementById("preview")
+
+document.getElementById("photo").addEventListener("change",function(){
+
+const file = this.files[0]
+
+if(file){
+preview.src = URL.createObjectURL(file)
+}
+
+})
+
+form.addEventListener("submit",async(e)=>{
+
+e.preventDefault()
+
+const name = document.getElementById("name").value
+const email = document.getElementById("email").value
+const photo = document.getElementById("photo").files[0]
+
+const formData = new FormData()
+
+formData.append("name",name)
+formData.append("email",email)
+formData.append("photo",photo)
+
+await fetch(API+"/users",{
+method:"POST",
+body:formData
+})
+
+alert("User Created")
+
+loadUsers()
+
+})
+
+async function loadUsers(){
+
+const res = await fetch(API+"/users")
+const data = await res.json()
+
+usersDiv.innerHTML=""
+
+data.forEach(user=>{
+
+usersDiv.innerHTML+=`
+
+<div class="card">
+
+<img src="http://192.168.0.167:9000/photos/${user.photo}">
+
+<h3>${user.name}</h3>
+
+<div class="email">${user.email}</div>
+
+</div>
+
+`
+
+})
+
+}
+
+loadUsers()
+
+</script>
+
+</body>
+</html>
